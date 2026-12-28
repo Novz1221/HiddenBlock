@@ -5,13 +5,13 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -40,33 +40,33 @@ public final class HiddenBlockClient implements ClientModInitializer {
 	private static void registerCommands(CommandDispatcher<FabricClientCommandSource> dispatcher,
 			CommandBuildContext context) {
 		LiteralCommandNode<FabricClientCommandSource> root = dispatcher.register(
-				Commands.literal("hiddenblock")
+				ClientCommands.literal("hiddenblock")
 						.executes(cmd -> {
 							cmd.getSource().sendFeedback(statusMessage());
 							return 1;
 						})
-						.then(Commands.literal("on").executes(cmd -> {
+						.then(ClientCommands.literal("on").executes(cmd -> {
 							setEnabled(true);
 							cmd.getSource().sendFeedback(statusMessage());
 							return 1;
 						}))
-						.then(Commands.literal("off").executes(cmd -> {
+						.then(ClientCommands.literal("off").executes(cmd -> {
 							setEnabled(false);
 							cmd.getSource().sendFeedback(statusMessage());
 							return 1;
 						}))
-						.then(Commands.literal("toggle").executes(cmd -> {
+						.then(ClientCommands.literal("toggle").executes(cmd -> {
 							setEnabled(!HiddenBlockConfig.get().enabled);
 							cmd.getSource().sendFeedback(statusMessage());
 							return 1;
 						}))
-						.then(Commands.literal("reload").executes(cmd -> {
+						.then(ClientCommands.literal("reload").executes(cmd -> {
 							HiddenBlockConfig.load();
 							cmd.getSource().sendFeedback(Component.translatable("hiddenblock.message.reloaded"));
 							return 1;
 						})));
 
-		dispatcher.register(Commands.literal("hb").redirect(root));
+		dispatcher.register(ClientCommands.literal("hb").redirect(root));
 	}
 
 	static void setEnabled(boolean enabled) {
