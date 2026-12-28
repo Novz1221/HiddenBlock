@@ -16,7 +16,7 @@ Daftar `visibleSections` dikembalikan lagi setelah draw group dibuat, sehingga l
 
 1. Install **Fabric Loader 0.20.1+** untuk Minecraft **26.3** ([fabricmc.net](https://fabricmc.net/use/installer/)).
 2. Install **Fabric API 0.170.0+26.3**.
-3. Taruh `hiddenblock-1.0.0.jar` di folder `mods` (ambil dari tab **Actions → Artifacts** di repo ini, atau build sendiri).
+3. Taruh `hiddenblock-1.0.0+26.3.jar` (dari [Releases](https://github.com/Novz1221/HiddenBlock/releases/tag/v1.0.0)) atau `hiddenblock.jar` (dari tab **Actions → Artifacts**) ke folder `mods`.
 4. Jalankan game sekali agar file `config/hiddenblock.json` dibuat.
 
 ## Kontrol & perintah
