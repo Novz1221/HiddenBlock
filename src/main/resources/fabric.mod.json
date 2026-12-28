@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "hiddenblock",
+	"version": "${version}",
+	"name": "Hidden Block",
+	"description": "Client-side visibility culling: hides block geometry the player cannot see (off-screen, outside the view cone, or occluded by solid blocks) so only what you see is rendered.",
+	"authors": [
+		"Novz1221"
+	],
+	"contact": {
+		"homepage": "https://github.com/Novz1221/HiddenBlock",
+		"sources": "https://github.com/Novz1221/HiddenBlock",
+		"issues": "https://github.com/Novz1221/HiddenBlock/issues"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.novz1221.hiddenblock.client.HiddenBlockClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "hiddenblock.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": ">=0.170.0"
+	}
+}

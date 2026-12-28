@@ -1,0 +1,9 @@
+{
+	"key.hiddenblock.toggle": "Aktif/Nonaktifkan Hidden Block",
+	"hiddenblock.message.enabled": "Hidden Block: aktif (hanya blok yang terlihat yang dirender)",
+	"hiddenblock.message.disabled": "Hidden Block: nonaktif (render vanilla)",
+	"hiddenblock.message.status.enabled": "Hidden Block sedang aktif",
+	"hiddenblock.message.status.disabled": "Hidden Block sedang nonaktif",
+	"hiddenblock.message.reloaded": "Hidden Block: konfigurasi dimuat ulang",
+	"hiddenblock.message.error": "Penggunaan: /hiddenblock <on|off|toggle|status|reload>"
+}

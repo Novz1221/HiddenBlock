@@ -1,0 +1,9 @@
+{
+	"key.hiddenblock.toggle": "Toggle Hidden Block",
+	"hiddenblock.message.enabled": "Hidden Block: enabled (only visible blocks are rendered)",
+	"hiddenblock.message.disabled": "Hidden Block: disabled (vanilla rendering)",
+	"hiddenblock.message.status.enabled": "Hidden Block is enabled",
+	"hiddenblock.message.status.disabled": "Hidden Block is disabled",
+	"hiddenblock.message.reloaded": "Hidden Block: configuration reloaded",
+	"hiddenblock.message.error": "Usage: /hiddenblock <on|off|toggle|status|reload>"
+}
