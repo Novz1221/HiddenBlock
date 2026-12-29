@@ -26,17 +26,11 @@ public final class HiddenBlockConfig {
 	/** Master switch; can be toggled at runtime with the key bind or command. */
 	public boolean enabled = true;
 
-	/** Hide sections whose line of sight is blocked by opaque blocks. */
-	public boolean occlusionCulling = true;
-
 	/** Hide sections behind the camera / outside the vanilla frustum. */
 	public boolean strictFrustum = true;
 
 	/** Render only sections within this cone (in degrees) around the look direction. 360 = disabled. */
-	public double viewConeDegrees = 120.0;
-
-	/** Maximum distance (in blocks) for line-of-sight occlusion tests. */
-	public double maxOcclusionDistance = 48.0;
+	public double viewConeDegrees = 360.0;
 
 	/** Sections closer than this distance (in blocks) are never culled, preventing clipping artifacts. */
 	public double nearProtectionRadius = 12.0;
@@ -62,7 +56,7 @@ public final class HiddenBlockConfig {
 				instance.clamp();
 			}
 		} catch (IOException | RuntimeException e) {
-			LOGGER.warn("Failed to read Hidden Block config, using defaults: {}", e.getMessage());
+			LOGGER.warn("Failed to read Hidden Block config, keeping current settings: {}", e.getMessage());
 		}
 	}
 
@@ -77,7 +71,6 @@ public final class HiddenBlockConfig {
 
 	public void clamp() {
 		this.viewConeDegrees = clamp(this.viewConeDegrees, 30.0, 360.0);
-		this.maxOcclusionDistance = clamp(this.maxOcclusionDistance, 8.0, 256.0);
 		this.nearProtectionRadius = clamp(this.nearProtectionRadius, 4.0, 64.0);
 	}
 

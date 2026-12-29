@@ -66,7 +66,12 @@ public final class HiddenBlockClient implements ClientModInitializer {
 							return 1;
 						})));
 
-		dispatcher.register(ClientCommands.literal("hb").redirect(root));
+		dispatcher.register(ClientCommands.literal("hb")
+				.executes(cmd -> {
+					cmd.getSource().sendFeedback(statusMessage());
+					return 1;
+				})
+				.redirect(root));
 	}
 
 	static void setEnabled(boolean enabled) {

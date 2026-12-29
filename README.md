@@ -1,16 +1,19 @@
 # Hidden Block
 
-Mod **client-side** untuk **Minecraft Java Edition 26.3 (Fabric)** yang menghilangkan render blok/chunk section yang tidak bisa dilihat pemain. Yang dirender hanya bagian dunia yang benar-benar terlihat, sehingga beban GPU & CPU render berkurang.
+Mod **client-side** untuk **Minecraft Java Edition 26.3 (Fabric)** dengan pemeriksaan frustum section dan pembatasan view cone opsional. Tidak menjamin kenaikan FPS: vanilla sudah melakukan frustum culling, dan mod ini menambahkan pemeriksaan CPU.
 
 ## Cara kerja
 
 Sebelum draw group terrain dibuat (`LevelRenderer#extractSectionDrawGroups`), mod ini menyaring `visibleSections` dan membuang section yang:
 
-1. **Di luar view cone** — arah pandangan pemain ± `viewConeDegrees / 2` (default `120°`; set `360` untuk menonaktifkan).
+1. **Di luar view cone** — arah pandangan pemain ± `viewConeDegrees / 2` (default `360°`, nonaktif). Nilai lebih kecil sengaja membatasi pandangan dan bisa menyembunyikan terrain yang masih terlihat pada FOV/aspect ratio tertentu.
 2. **Di luar frustum kamera** (`strictFrustum`, default aktif).
-3. **Tertutup blok padat** (`occlusionCulling`, default aktif) — melakukan raycast dari kamera ke section dan memeriksa apakah seluruh jalur tertutup blok opaque (`canOcclude && isSolidRender`). Section di dekat pemain (`nearProtectionRadius`, default 12 blok) tidak pernah dibuang agar tidak muncul lubang saat kamera bergerak.
 
-Daftar `visibleSections` dikembalikan lagi setelah draw group dibuat, sehingga logika pemuatan chunk vanilla tetap berjalan normal. Tidak ada perubahan pada world, blok, atau server — 100% client-side.
+Section di dekat pemain (`nearProtectionRadius`, default 12 blok, diukur ke batas section) tidak dibuang. Heuristik okklusi lama dihapus: beberapa ray yang terhalang tidak membuktikan seluruh section tertutup, dan dapat menyebabkan terrain hilang. Field lama `occlusionCulling` dan `maxOcclusionDistance` diabaikan.
+
+Daftar `visibleSections` dikembalikan dengan urutan aslinya setelah draw group dibuat. Tidak ada perubahan pada world, blok, atau server — client-side saja.
+
+**Upgrade:** config lama tetap dipakai. Ubah `viewConeDegrees` menjadi `360.0` untuk menonaktifkan pembatasan sudut lama. Build dan unit test tidak membuktikan kompatibilitas runtime, mixin, shader, atau renderer pihak ketiga; tetap perlu pengujian di game.
 
 ## Instalasi
 
@@ -37,19 +40,15 @@ Perintah ini adalah **client command** Fabric, jadi bekerja di singleplayer maup
 ```json
 {
   "enabled": true,
-  "occlusionCulling": true,
   "strictFrustum": true,
-  "viewConeDegrees": 120.0,
-  "maxOcclusionDistance": 48.0,
+  "viewConeDegrees": 360.0,
   "nearProtectionRadius": 12.0
 }
 ```
 
 - `enabled` — master switch (disimpan otomatis saat toggle).
-- `occlusionCulling` — sembunyikan section yang tertutup blok solid.
 - `strictFrustum` — culling tambahan di luar frustum kamera.
 - `viewConeDegrees` — sudut pandang yang dirender (30–360).
-- `maxOcclusionDistance` — jarak maksimum (blok) untuk uji okklusi.
 - `nearProtectionRadius` — radius aman di sekitar kamera yang tidak pernah di-cull.
 
 ## Build
@@ -60,10 +59,10 @@ Membutuhkan **JDK 25** (tidak diuji di Android/HP):
 ./gradlew build
 ```
 
-Hasil jar ada di `build/libs/`. Setiap push/PR otomatis di-build di GitHub Actions (Ubuntu + JDK 25).
+Hasil jar ada di `build/libs/`. Setiap push/PR menjalankan build dan unit test matematika visibility di GitHub Actions (Ubuntu + JDK 25). Unit test tidak menjalankan Minecraft.
 
 ---
 
 ## English summary
 
-Hidden Block is a client-only visibility culling mod for Minecraft Java 26.3 + Fabric. It skips rendering chunk sections outside your view cone, outside the camera frustum, or fully occluded behind opaque blocks, while preserving vanilla chunk-loading behavior. Toggle with `H` or `/hiddenblock`, and tune via `config/hiddenblock.json`.
+Hidden Block is a client-only section frustum culling mod for Minecraft Java 26.3 + Fabric, with optional view-cone clipping (disabled by default). Unsafe sampled-ray occlusion has been removed; old occlusion settings are ignored. Existing users should set `viewConeDegrees` to `360.0` to disable the old angle limit. The original section order is restored after draw-group extraction. Vanilla already performs frustum culling, so FPS improvement is not guaranteed. Build/unit-test success does not establish in-game or third-party renderer compatibility. Toggle with `H` or `/hiddenblock`, and tune via `config/hiddenblock.json`.

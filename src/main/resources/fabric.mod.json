@@ -3,7 +3,7 @@
 	"id": "hiddenblock",
 	"version": "${version}",
 	"name": "Hidden Block",
-	"description": "Client-side visibility culling: hides block geometry the player cannot see (off-screen, outside the view cone, or occluded by solid blocks) so only what you see is rendered.",
+	"description": "Client-side section frustum culling with optional view-cone clipping. Does not use unsafe sampled-ray occlusion.",
 	"authors": [
 		"Novz1221"
 	],
