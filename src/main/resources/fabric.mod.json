@@ -3,7 +3,7 @@
 	"id": "hiddenblock",
 	"version": "${version}",
 	"name": "Hidden Block",
-	"description": "Client-side section frustum culling with optional view-cone clipping. Does not use unsafe sampled-ray occlusion.",
+	"description": "Client-side frustum and enclosed underground section culling using compiled mesh visibility, with optional view-cone clipping. No sampled-ray occlusion.",
 	"authors": [
 		"Novz1221"
 	],

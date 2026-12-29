@@ -1,6 +1,7 @@
 package com.novz1221.hiddenblock.client;
 
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
@@ -14,7 +15,8 @@ public final class VisibilityCuller {
 	}
 
 	public static boolean shouldHide(SectionRenderDispatcher.RenderSection section,
-			Vec3 cameraPos, Vec3 forward, Frustum frustum, HiddenBlockConfig config) {
+			Vec3 cameraPos, Vec3 forward, Frustum frustum, HiddenBlockConfig config,
+			ViewArea viewArea, EnclosureCheckBudget enclosureBudget) {
 		AABB box = section.getBoundingBox();
 		// Measure distance to the bounds, not the center: the camera may be inside
 		// a corner of a section whose center is farther than the protection radius.
@@ -35,7 +37,11 @@ public final class VisibilityCuller {
 				forward.x, forward.y, forward.z, radius, config.viewConeDegrees)) {
 			return true;
 		}
-		return config.strictFrustum && frustum != null && !frustum.isVisible(box);
+		if (config.strictFrustum && frustum != null && !frustum.isVisible(box)) {
+			return true;
+		}
+		return config.enclosedSectionCulling
+				&& EnclosedSectionCuller.shouldHide(section, viewArea, enclosureBudget);
 	}
 
 	public static Vec3 lookDirection(float yawDegrees, float pitchDegrees) {

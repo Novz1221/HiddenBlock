@@ -3,6 +3,12 @@ plugins {
 	id 'maven-publish'
 }
 
+version = project.mod_version
+group = project.maven_group
+base {
+	archivesName = project.archives_base_name
+}
+
 repositories {
 	mavenCentral()
 }
@@ -30,6 +36,10 @@ dependencies {
 test {
 	useJUnitPlatform()
 }
+
+// Exercise vanilla visibility metadata on CI without launching a game/window.
+sourceSets.test.compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.client.output + sourceSets.client.runtimeClasspath
 
 processResources {
 	def version = project.mod_version

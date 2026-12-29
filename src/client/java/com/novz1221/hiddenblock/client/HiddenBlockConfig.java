@@ -29,6 +29,12 @@ public final class HiddenBlockConfig {
 	/** Hide sections behind the camera / outside the vanilla frustum. */
 	public boolean strictFrustum = true;
 
+	/** Skip terrain fully enclosed by opaque neighboring mesh boundaries. */
+	public boolean enclosedSectionCulling = true;
+
+	/** Maximum candidate sections checked per terrain draw-group extraction. */
+	public int maxEnclosureChecksPerFrame = 128;
+
 	/** Render only sections within this cone (in degrees) around the look direction. 360 = disabled. */
 	public double viewConeDegrees = 360.0;
 
@@ -70,6 +76,7 @@ public final class HiddenBlockConfig {
 	}
 
 	public void clamp() {
+		this.maxEnclosureChecksPerFrame = Math.max(0, Math.min(4096, this.maxEnclosureChecksPerFrame));
 		this.viewConeDegrees = clamp(this.viewConeDegrees, 30.0, 360.0);
 		this.nearProtectionRadius = clamp(this.nearProtectionRadius, 4.0, 64.0);
 	}

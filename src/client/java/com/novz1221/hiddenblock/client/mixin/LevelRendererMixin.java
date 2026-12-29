@@ -6,12 +6,15 @@ import java.util.List;
 import java.util.Map;
 
 import com.novz1221.hiddenblock.client.HiddenBlockConfig;
+import com.novz1221.hiddenblock.client.EnclosureCheckBudget;
 import com.novz1221.hiddenblock.client.VisibilityCuller;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.ViewArea;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -40,6 +43,9 @@ public abstract class LevelRendererMixin {
 	@Final
 	private LevelRenderState levelRenderState;
 
+	@Shadow
+	private ViewArea viewArea;
+
 	@Unique
 	private final List<SectionRenderDispatcher.RenderSection> hiddenBlock$original = new ArrayList<>();
 
@@ -63,12 +69,19 @@ public abstract class LevelRendererMixin {
 		}
 
 		Vec3 forward = VisibilityCuller.lookDirection(camera.yRot, camera.xRot);
+		// Spectators and cameras embedded in opaque blocks may intentionally
+		// look through terrain. Do not apply enclosure culling in those cases.
+		boolean allowEnclosure = (minecraft.player == null || !minecraft.player.isSpectator())
+				&& !level.getBlockState(BlockPos.containing(camera.pos)).isSolidRender();
+		EnclosureCheckBudget enclosureBudget = new EnclosureCheckBudget(
+				allowEnclosure ? config.maxEnclosureChecksPerFrame : 0);
 		this.hiddenBlock$original.addAll(this.visibleSections);
 		Iterator<SectionRenderDispatcher.RenderSection> iterator = this.visibleSections.iterator();
 
 		while (iterator.hasNext()) {
 			SectionRenderDispatcher.RenderSection section = iterator.next();
-			if (VisibilityCuller.shouldHide(section, camera.pos, forward, camera.cullFrustum, config)) {
+			if (VisibilityCuller.shouldHide(section, camera.pos, forward, camera.cullFrustum,
+					config, this.viewArea, enclosureBudget)) {
 				iterator.remove();
 			}
 		}
